@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <Version>2.0.0</Version>
+    <Authors>isaaholic</Authors>
+    <Copyright>Copyright (c) 2023 isaaholic</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/isaaholic/PO.Translate</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/isaaholic/PO.Translate</RepositoryUrl>
+    <PackageIcon>strawberry.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

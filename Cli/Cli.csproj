@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>potranslate</AssemblyName>
+    <RootNamespace>isaaholic.POTranslate.Cli</RootNamespace>
+    <!-- Also runs where only a newer .NET is installed. -->
+    <RollForward>Major</RollForward>
+
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>potranslate</ToolCommandName>
+    <PackageId>isaaholic.POTranslate.Cli</PackageId>
+    <Description>Command line tool that translates gettext .po files with Google Translate. Fills only the empty translations and keeps placeholders such as %s and {0}.</Description>
+    <PackageTags>po;gettext;pot;translate;translation;localization;l10n;i18n;google-translate;potranslate;dotnet-tool;cli</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../assets/strawberry.png" Pack="true" PackagePath="/" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Translate/Translate.csproj" />
+  </ItemGroup>
+
+</Project>

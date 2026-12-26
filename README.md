@@ -1,126 +1,101 @@
-<!--
-Hey, thanks for using the awesome-readme-template template.  
-If you have any enhancements, then fork this project and create a pull request 
-or just open an issue with the label "enhancement".
-Don't forget to give this project a star for additional support ;)
-Maybe you can mention me or this repo in the acknowledgements too
--->
-<div align="center">
+# PO.Translate
 
-  <h1>PO File Translator v1.1.1</h1>
-  <img src="https://i.ibb.co/zXcd9Vp/Screenshot-124.png" alt="Screenshot-124" border="0">
-  
-  <p>
-     best way to translate file with .po extension
-  </p>
-  
-   
-<h4>
-    <a href="https://www.nuget.org/packages/isaaholic.POTranslate.Core/">Nuget</a>
-  </h4>
-</div>
+Translates gettext `.po` files with Google Translate, from C# or from the terminal.
 
-<br />
+- Fills only the empty translations. What a person wrote stays, and so do comments, wrapping and obsolete entries.
+- Between any two languages that Google supports.
+- Keeps `%s`, `{0}`, `{{name}}` and HTML tags. A translation that breaks one is reported and not written.
+- Gives each plural form its own words: Russian gets "2 файла" and "5 файлов".
+- Sends texts in groups, and equal texts once.
 
-<!-- Table of Contents -->
-# :notebook_with_decorative_cover: Table of Contents
+You need a [Google Cloud API key](https://support.google.com/googleapi/answer/6158862) with the Cloud Translation API turned on. Google [charges by the character](https://cloud.google.com/translate/pricing).
 
-- [About the Project](#star2-about-the-project)
-  * [Screenshots](#camera-screenshots)
-  * [Tech Stack](#space_invader-tech-stack)
-  * [Features](#dart-features)
-  * [Environment Variables](#key-environment-variables)
-- [Getting Started](#toolbox-getting-started)
-  * [Prerequisites](#bangbang-prerequisites)
-  * [Installation](#gear-installation)
-- [Usage](#eyes-usage)
-- [Contributing](#wave-contributing)
-
-  
-
-<!-- About the Project -->
-## :star2: About the Project
-
-
-<!-- Screenshots -->
-### :camera: Screenshots
-
-<div align="center"> 
-  <img src="https://i.ibb.co/zXcd9Vp/Screenshot-124.png" alt="screenshot1" />
-  <img src="https://i.ibb.co/yVVt2zt/Screenshot-125.png" alt="screenshot2" />
-</div>
-
-
-<!-- TechStack -->
-### :space_invader: Tech Stack
-
-<details>
-  <summary>dll</summary>
-  <ul>
-    <li><a href="https://dotnet.microsoft.com/en-us/">C# (.net 6 version)</a></li>
-  </ul>
-</details>
-
-<!-- Features -->
-### :dart: Features
-
-- Translate .po files from English to Azerbaijani
-
-
-<!-- Env Variables -->
-### :key: Environment Variables
-
-To run this project, you will need to add the following environment variables
-<a href="https://support.google.com/googleapi/answer/6158862?hl=en">Google Cloud API</a>
-
-`APIKey` 
-
-```csharp
-Operation.CreateClientFromApiKey(APIKey);
-```
-
-<!-- Getting Started -->
-## 	:toolbox: Getting Started
-
-<!-- Prerequisites -->
-### :bangbang: Prerequisites
-
-This project uses .net 6 version
+## In the terminal
 
 ```bash
- https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-6.0.406-windows-x64-installer
+dotnet tool install -g isaaholic.POTranslate.Cli
+export POTRANSLATE_GOOGLE_KEY=your-key
+
+potranslate az.po                            # the language comes from the file's header
+potranslate locales/*.po                     # several files
+potranslate messages.pot --to az -o az.po    # a new language from a template
 ```
 
-<!-- Installation -->
-### :gear: Installation
+| Option | |
+| --- | --- |
+| `--to` | Language to translate to. Default: the `Language` in the header |
+| `--from` | Language of the `msgid` texts. Default: `en` |
+| `-o`, `--output` | Write to another file. Default: update the file itself |
+| `--overwrite` | Also replace translations that exist, and an output file that exists |
 
-Install package with nuget
+The exit code is 0 when every entry has a translation, 1 when some do not, and 2 for a wrong command.
+
+## In C#
 
 ```bash
-  dotnet add package isaaholic.POTranslate.Core --version 1.1.1
+dotnet add package isaaholic.POTranslate.Core
 ```
-
-
-<!-- Usage -->
-## :eyes: Usage
-
-If you want to use it correctly, you must assign file name and path of file folder.
-
 
 ```csharp
 using isaaholic.POTranslate.Core;
-Operation.CreateClientFromApiKey(APIKey);
-Operation.OpenFile(fileName, path);
+
+var po = new PoTranslator(new GoogleTranslator(apiKey));
+var result = await po.TranslateFileAsync("az.po", from: "en", to: "az");
+
+Console.WriteLine($"{result.Translated} translated, {result.Skipped} already done");
+foreach (var failure in result.Failed)
+{
+    Console.WriteLine($"line {failure.Line}: {failure.Reason}");
+}
+```
+
+`TranslateFileAsync` also takes `output`, `overwrite`, `progress` and a `cancellationToken`. When Google returns an error halfway, you get the exception, and the finished part is saved: call it again to continue.
+
+### Another translation service
+
+```csharp
+class MyTranslator : ITranslator
+{
+    public async Task<IReadOnlyList<string>> TranslateAsync(
+        IReadOnlyList<string> texts, string from, string to, CancellationToken cancellationToken)
+    {
+        // Return one translation for each text, in the same order.
+    }
+}
+
+var po = new PoTranslator(new MyTranslator());
+```
+
+## Good to know
+
+- Files must be UTF-8. Convert others with `msgconv --to-code=UTF-8`.
+- Entries marked `fuzzy` have a translation, so they are skipped.
+- Machine translation makes mistakes. Have someone who speaks the language read the result.
+
+## Moving from 1.x
+
+`Operation` is gone. In place of
+
+```csharp
+Operation.CreateClientFromApiKey(apiKey);
+Operation.OpenFile("az", folder);
 Operation.Translate();
 ```
 
+write
 
-<!-- Contributing -->
-## :wave: Contributing
-just me yet.
+```csharp
+await new PoTranslator(new GoogleTranslator(apiKey))
+    .TranslateFileAsync(Path.Combine(folder, "az.po"), to: "az");
+```
 
-<a href="https://github.com/isaaholic">
-  <img width="50px" src="https://avatars.githubusercontent.com/u/55139635?v=4" />
-</a>
+Also different in 2.0:
 
-Contributions are always welcome!
+- The file itself is updated. 1.x wrote `az_new.po`; pass `output` for that.
+- Existing translations are kept. 1.x replaced them; pass `overwrite: true` for that.
+- Errors are thrown. 1.x wrote them to a log file, and the package no longer uses Serilog.
+- .NET 8 or newer.
+
+## License
+
+[MIT](LICENSE)
